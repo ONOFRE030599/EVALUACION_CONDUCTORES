@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EVALUACIÓN SEMESTRAL A CONDUCTORES MILITARES</title>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
 * {box-sizing:border-box}
 body {
@@ -33,21 +32,70 @@ main {
   box-shadow:0 3px 12px #0001;
 }
 .start-card {
-  text-align:center;
+  text-align:left;
 }
-.start-card input {
+.start-card h2 {
+  margin:0 0 16px;
+  text-align:center;
+  font-size:20px;
+}
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:20px;
+}
+.field label {
+  display:block;
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+.field input {
   width:100%;
-  max-width:380px;
-  padding:13px 14px;
-  font-size:16px;
+  padding:12px 14px;
+  font-size:15px;
   border:1px solid #cbd5e1;
   border-radius:9px;
-  margin:14px 0 18px;
-  display:block;
-  margin-left:auto;
-  margin-right:auto;
 }
-.question {font-weight:bold;margin-bottom:15px}
+.instructions-box {
+  background:#fff7ed;
+  border:1px solid #fed7aa;
+  border-left:5px solid #ea580c;
+  border-radius:10px;
+  padding:16px 18px;
+  margin-bottom:20px;
+}
+.instructions-box h3 {
+  margin:0 0 10px;
+  font-size:15px;
+  color:#9a3412;
+  font-weight:bold;
+}
+.instructions-list {
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:13.5px;
+  line-height:1.55;
+  color:#334155;
+  text-align:justify;
+}
+.instructions-list li {
+  margin-bottom:6px;
+}
+.instructions-list li:last-child {
+  margin-bottom:0;
+}
+.start-actions {
+  text-align:center;
+}
+@media (max-width:600px) {
+  .form-grid {
+    grid-template-columns:1fr;
+  }
+}
+.question {font-weight:bold;margin-bottom:15px;text-align:justify}
 .option {
   display:block;
   padding:12px;
@@ -55,6 +103,7 @@ main {
   background:#f1f5fb;
   border-radius:8px;
   cursor:pointer;
+  text-align:justify;
 }
 .option:hover {background:#ffedd5}
 button {
@@ -68,6 +117,12 @@ button {
   margin:5px;
 }
 button:hover {background:#c2410c}
+button.secondary {
+  background:#334155;
+}
+button.secondary:hover {
+  background:#1e293b;
+}
 #result {
   display:none;
   text-align:center;
@@ -76,6 +131,22 @@ button:hover {background:#c2410c}
   border-radius:14px;
   box-shadow:0 3px 12px #0001;
 }
+#mensaje {
+  text-align:justify;
+}
+.result-meta {
+  font-size:14px;
+  color:#475569;
+  margin:8px 0 14px;
+  line-height:1.5;
+  text-align:justify;
+}
+#pdfStatus {
+  margin-top:10px;
+  font-size:13px;
+  color:#475569;
+  text-align:justify;
+}
 #fallbackLinkBox {
   display:none;
   margin-top:14px;
@@ -83,6 +154,7 @@ button:hover {background:#c2410c}
   background:#f1f5fb;
   border-radius:8px;
   font-size:14px;
+  text-align:justify;
 }
 #fallbackLinkBox a {
   color:#ea580c;
@@ -94,6 +166,13 @@ button:hover {background:#c2410c}
   margin-top:12px;
   font-size:13px;
   color:#475569;
+  text-align:justify;
+}
+
+/* Vista de impresión limpia */
+#printReport {
+  display:none;
+  text-align:justify;
 }
 
 /* Popup bloqueado del examen */
@@ -124,6 +203,11 @@ button:hover {background:#c2410c}
   background:#ea580c;
   color:white;
   padding:20px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
 }
 .modal-header h2 {
   margin:0 0 6px;
@@ -131,8 +215,32 @@ button:hover {background:#c2410c}
 }
 .modal-header p {
   margin:0;
-  font-size:14px;
+  font-size:13.5px;
   opacity:0.95;
+  text-align:justify;
+}
+.timer-box {
+  background:rgba(15, 23, 42, 0.35);
+  border:1px solid rgba(255, 255, 255, 0.35);
+  padding:10px 16px;
+  border-radius:10px;
+  text-align:center;
+  min-width:128px;
+}
+.timer-label {
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.6px;
+  opacity:0.9;
+}
+.timer-value {
+  font-size:22px;
+  font-weight:bold;
+  font-variant-numeric:tabular-nums;
+}
+.timer-box.warning {
+  background:#991b1b;
+  border-color:#fca5a5;
 }
 .modal-body {
   padding:22px;
@@ -145,6 +253,36 @@ button:hover {background:#c2410c}
   font-size:13px;
   color:#475569;
   margin-top:8px;
+  text-align:justify;
+}
+
+@media print {
+  body {
+    background:white;
+  }
+  header, main, #examModal {
+    display:none !important;
+  }
+  #printReport {
+    display:block !important;
+    padding:20px;
+    color:#0f172a;
+    text-align:justify;
+  }
+  .print-banner {
+    background:#ea580c;
+    color:white;
+    padding:18px;
+    border-radius:8px;
+    margin-bottom:18px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .print-item {
+    border-bottom:1px solid #cbd5e1;
+    padding:10px 0;
+    text-align:justify;
+  }
 }
 </style>
 </head>
@@ -157,18 +295,53 @@ button:hover {background:#c2410c}
 
 <main>
   <div id="startScreen" class="card start-card">
-    <label for="nombre"><b>Ingresa tu nombre</b></label>
-    <input id="nombre" placeholder="Escribe tu nombre">
-    <button onclick="iniciarExamen()">Iniciar examen</button>
+    <h2>Datos del Conductor</h2>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="gradoEmpleo">Grado y Empleo</label>
+        <input id="gradoEmpleo" placeholder="Ej. Cabo Conductor">
+      </div>
+      <div class="field">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" placeholder="Nombre completo">
+      </div>
+      <div class="field">
+        <label for="matricula">Matrícula</label>
+        <input id="matricula" placeholder="Ej. A-1234567">
+      </div>
+      <div class="field">
+        <label for="unidad">Unidad a la que pertenece</label>
+        <input id="unidad" placeholder="Ej. 1/er. Batallón...">
+      </div>
+    </div>
+
+    <div class="instructions-box">
+      <h3>Indicaciones</h3>
+      <ul class="instructions-list">
+        <li>1.- El examen consta de 30 preguntas y tiene una duración de 20 minutos.</li>
+        <li>2.- La generación del examen es diferente para cada discente.</li>
+        <li>3.- Una vez iniciado el examen no podrá salir de la página ni navegar entre pestañas; al detectarse esta acción el examen se dará por terminado.</li>
+        <li>4.- No podrá finalizar el examen hasta que conteste la totalidad de las preguntas.</li>
+        <li>5.- Al finalizar el examen deberá guardar el PDF generado y mandarlo al personal correspondiente.</li>
+      </ul>
+    </div>
+
+    <div class="start-actions">
+      <button onclick="iniciarExamen()">Iniciar examen</button>
+    </div>
   </div>
 
   <div id="result">
-    <h2>📋 Resultado del examen</h2>
+    <h2>Resultado del examen</h2>
     <h1 id="score"></h1>
     <p id="mensaje"></p>
+    <div id="resultMeta" class="result-meta"></div>
     <div>
-      <button onclick="descargarPDF()">📄 Descargar PDF</button>
+      <button id="btnPdf" onclick="descargarPDF()">Descargar PDF</button>
+      <button class="secondary" onclick="imprimirReporte()">Imprimir / Guardar como PDF</button>
     </div>
+    <div id="pdfStatus"></div>
     <div id="fallbackLinkBox">
       Si no inició la descarga automáticamente, toca aquí:
       <a id="fallbackLink" target="_blank" rel="noopener">Abrir / Descargar PDF</a>
@@ -177,36 +350,109 @@ button:hover {background:#c2410c}
   </div>
 </main>
 
+<section id="printReport" aria-hidden="true"></section>
+
 <!-- Popup bloqueado: no se puede cerrar hasta finalizar -->
 <div id="examModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-popup">
     <div class="modal-header">
-      <h2 id="modalTitle">Examen en curso</h2>
-      <p id="modalStudent"></p>
+      <div>
+        <h2 id="modalTitle">Examen en curso</h2>
+        <p id="modalStudent"></p>
+      </div>
+      <div id="timerBox" class="timer-box">
+        <div class="timer-label">Tiempo restante</div>
+        <div id="timerValue" class="timer-value">20:00</div>
+      </div>
     </div>
     <div class="modal-body">
       <div id="quiz"></div>
     </div>
     <div class="modal-footer">
-      <button onclick="calificar()">Finalizar examen</button>
-      <div class="locked-note">Esta ventana permanece bloqueada hasta que finalices el examen.</div>
+      <button onclick="calificar({ forzado: false })">Finalizar examen</button>
+      <div class="locked-note">Esta ventana permanece bloqueada hasta que finalices, se agote el tiempo o se detecte un cambio de pestaña.</div>
     </div>
   </div>
 </div>
 
 <script>
-const preguntas = [
-["¿Cuál transporte viaja por el aire?",["Barco","Avión","Automóvil","Tren"],1],
-["¿Qué transporte circula por vías ferroviarias?",["Autobús","Moto","Tren","Bicicleta"],2],
-["¿Cuál es un transporte acuático?",["Barco","Avión","Camión","Metro"],0],
-["¿Qué transporte se utiliza en las ciudades?",["Submarino","Autobús","Velero","Helicóptero"],1],
-["¿Cuál tiene dos ruedas y motor?",["Bicicleta","Motocicleta","Tren","Avión"],1],
-["¿Qué transporta mercancías por carretera?",["Camión","Lancha","Avión","Velero"],0],
-["¿Qué transporte cruza océanos?",["Bicicleta","Automóvil","Barco","Moto"],2],
-["¿Qué transporte circula por túneles subterráneos?",["Metro","Taxi","Barco","Avión"],0],
-["¿Qué medida de seguridad se utiliza en un automóvil?",["Sacar las manos","No usar cinturón","Usar cinturón","Distraer al conductor"],2],
-["¿Qué transporte se mueve pedaleando?",["Avión","Bicicleta","Tren","Camión"],1]
+const DURACION_SEGUNDOS = 20 * 60; // 20 minutos
+const LIMITE_CAMBIOS_PESTANA = 0; // Cierre inmediato al primer cambio
+const TOTAL_PREGUNTAS_EXAMEN = 30;
+
+const preguntasBase = [
+["¿Cuál es la regla principal antes de iniciar la marcha de un vehículo militar?",["Encender las luces altas","Realizar la inspección previa (niveles, llantas, frenos y luces)","Tocar el claxon dos veces","Acelerar en neutral"],1],
+["¿Qué debe hacerse al aproximarse a una intersección sin semáforo?",["Mantener la velocidad","Reducir velocidad, ceder el paso según corresponda y verificar","Rebasar por la derecha","Encender intermitentes y continuar"],1],
+["¿Cuál es la función principal del cinturón de seguridad?",["Evitar multas","Sujetar al ocupante y reducir lesiones en impactos","Mantener la postura al dormir","Sustituir la bolsa de aire"],1],
+["¿Qué indica una luz de advertencia roja fija en el tablero?",["Revisión de rutina","Falla crítica o condición de riesgo que exige detenerse","Combustible en reserva","Luces encendidas"],1],
+["¿Cómo debe ajustarse la distancia de seguimiento en lluvia o pavimento mojado?",["Reducirla para ver mejor","Aumentarla respecto a la distancia en seco","Mantenerla igual","Pegarse al vehículo de adelante"],1],
+["¿Qué maniobra está prohibida en curvas sin visibilidad, puentes o pasos a nivel?",["Frenar suavemente","Rebasar","Reducir la marcha","Mirar los espejos"],1],
+["¿Qué se debe verificar en los neumáticos antes de un convoy?",["Solo el dibujo exterior","Presión, desgaste, cortes y tuercas de sujeción","Color del rin","Marca del fabricante"],1],
+["¿Cuál es el uso correcto del freno de motor en pendientes pronunciadas descendentes?",["Apagar el motor","Usar una marcha baja para evitar el sobrecalentamiento de frenos","Poner punto muerto","Frenar solo con el estacionamiento"],1],
+["¿Qué acción corresponde si el vehículo sufre un derrape trasero?",["Girar bruscamente en sentido opuesto","Soltar el acelerador y girar suavemente hacia donde se desea ir","Frenar a fondo sin soltar","Acelerar al máximo"],1],
+["¿Cuándo es obligatorio encender las luces de cruce o bajas?",["Solo de noche cerrada","Al anochecer, de noche, en túneles, lluvia, niebla o baja visibilidad","Únicamente en carretera","Cuando falla el tablero"],1],
+["¿Qué documento o registro respalda el estado mecánico inicial del vehículo?",["Bitácora o parte de novedades/inspección previa","Recibo de gasolina","Póliza vencida","Croquis de ruta"],0],
+["¿Qué significa la señal de ALTO (octágono rojo)?",["Disminuir a 20 km/h","Detener el vehículo por completo y reanudar solo cuando sea seguro","Ceder solo a camiones","Pasar si no hay patrullas"],1],
+["¿Cuál es el procedimiento seguro al estacionar en una pendiente ascendente con bordillo?",["Dejar en neutral sin freno","Girar las ruedas hacia afuera del bordillo y aplicar freno de mano","Apagar luces y bajar sin revisar","Girar volante al tope sin freno"],1],
+["¿Qué indica el humo negro excesivo en el escape de un motor diésel?",["Exceso de aire","Combustión incompleta o filtro de aire obstruido","Nivel bajo de refrigerante","Batería descargada"],1],
+["¿Cómo debe asegurarse la carga transportada en un vehículo militar?",["Con una cuerda ligera","Sujeta, equilibrada, cubierta si aplica y sin exceder límites","Apilada hasta el toldo","Sin amarres en trayectos cortos"],1],
+["¿Qué hacer ante un cruce ferroviario con barreras o señales activas?",["Cruzar rápido antes de que baje","Detenerse a distancia segura y esperar a que pase el tren","Apagar el motor sobre las vías","Rebasar la fila"],1],
+["¿Cuál es la causa más común de pérdida de control en curvas?",["Usar direccionales","Entrar con exceso de velocidad","Revisar espejos","Llevar luces encendidas"],1],
+["¿Qué revisa el conductor respecto al líquido refrigerante?",["Que esté caliente al abrir el tapón","Nivel y ausencia de fugas con el motor frío","Que tenga espuma","Solo cada año"],1],
+["¿Qué distancia mínima de seguridad se recomienda mantener respecto a otro vehículo de convoy?",["Menos de 2 metros","Una distancia prudente que permita frenar y reaccionar según velocidad y clima","La misma que en estacionamiento","Pegarse al parachoques"],1],
+["¿Qué debe hacerse si fallan los frenos de servicio en marcha?",["Apagar la ignición de inmediato","Bombear si aplica, reducir marchas, usar freno de motor/auxiliar y buscar zona segura","Abrir la puerta","Acelerar"],1],
+["¿Cuál es el propósito de los espejos retrovisores bien calibrados?",["Decoración","Minimizar puntos ciegos y controlar el entorno lateral y trasero","Sustituir el giro de cabeza","Ver solo el cielo"],1],
+["¿Qué representa un ángulo muerto o punto ciego?",["Zona iluminada por faros","Área alrededor del vehículo no visible en los espejos","Carril de baja velocidad","Freno de emergencia"],1],
+["¿Cuándo debe realizarse el cambio de aceite y filtros?",["Cuando se agote el combustible","Según el programa de mantenimiento o horas/kilómetros establecidos","Solo tras un viaje largo","Cuando suene el claxon"],1],
+["¿Qué conducta es obligatoria al circular en caravana o convoy militar?",["Adelantar a los compañeros","Mantener disciplina de marcha, formación y comunicación autorizada","Detenerse sin avisar","Apagar luces de posición"],1],
+["¿Qué factor humano afecta de forma directa el tiempo de reacción al volante?",["Hidratación adecuada","Fatiga, somnolencia o distracciones","Ajuste del asiento","Uso de cinturón"],1],
+["¿Qué indica una temperatura del motor por encima de lo normal?",["Aire acondicionado apagado","Posible falta de refrigerante, termostato pegado o falla de ventilador","Freno de mano liberado","Llantas nuevas"],1],
+["¿Cuál es la forma correcta de abordar un charco profundo o vado?",["Acelerar a fondo para salpicar","Evaluar profundidad, entrar despacio en marcha baja y probar frenos al salir","Detenerse en el centro","Apagar el motor"],1],
+["¿Qué se debe hacer tras un accidente o incidente vial?",["Huir del lugar","Asegurar la zona, activar luces de emergencia, auxiliar si es seguro y reportar a la superioridad","Mover el vehículo sin registro","Discutir con terceros"],1],
+["¿Por qué es importante no usar el teléfono celular mientras se conduce?",["Porque descarga la batería","Porque distrae la atención visual, manual y cognitiva","Porque bloquea el GPS","Porque sube el volumen"],1],
+["¿Qué implica la conducción defensiva?",["Circular más rápido que el flujo","Anticipar riesgos, respetar normas y compensar errores de otros","Evitar el uso de direccionales","Confiar solo en el claxon"],1]
 ];
+
+let preguntasAleatorias = [];
+let tiempoRestante = DURACION_SEGUNDOS;
+let intervaloTimer = null;
+let cambiosPestana = 0;
+let ultimoCambioTs = 0;
+let datosConductor = null;
+let cerrandoPorInfraccion = false;
+let ignorarBlurPorAlerta = false;
+let timerLiberarBlur = null;
+
+function alertaSegura(mensaje) {
+  clearTimeout(timerLiberarBlur);
+  ignorarBlurPorAlerta = true;
+  alert(mensaje);
+  timerLiberarBlur = setTimeout(() => {
+    ignorarBlurPorAlerta = false;
+  }, 600);
+}
+
+function barajar(arr) {
+  const copia = arr.slice();
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function generarExamenAleatorio() {
+  const seleccion = barajar(preguntasBase).slice(0, TOTAL_PREGUNTAS_EXAMEN);
+  return seleccion.map(([textoPregunta, opciones, idxCorrecta]) => {
+    const respuestaCorrecta = opciones[idxCorrecta];
+    const opcionesMezcladas = barajar(opciones);
+    return {
+      pregunta: textoPregunta,
+      opciones: opcionesMezcladas,
+      respuestaCorrecta
+    };
+  });
+}
 
 const quiz = document.getElementById("quiz");
 const examModal = document.getElementById("examModal");
@@ -218,12 +464,41 @@ if (esIOS) {
   document.getElementById("iosTip").style.display = "block";
 }
 
+function formatearTiempo(seg) {
+  const m = Math.floor(seg / 60);
+  const s = seg % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function actualizarUIReloj() {
+  const el = document.getElementById("timerValue");
+  const box = document.getElementById("timerBox");
+  el.textContent = formatearTiempo(tiempoRestante);
+  box.classList.toggle("warning", tiempoRestante <= 60);
+}
+
+function iniciarTemporizador() {
+  clearInterval(intervaloTimer);
+  tiempoRestante = DURACION_SEGUNDOS;
+  actualizarUIReloj();
+  intervaloTimer = setInterval(() => {
+    if (!examenActivo) return;
+    tiempoRestante--;
+    actualizarUIReloj();
+    if (tiempoRestante <= 0) {
+      clearInterval(intervaloTimer);
+      calificar({ forzado: true, motivo: "Tiempo agotado", generarPdfAuto: true });
+    }
+  }, 1000);
+}
+
 function renderPreguntas() {
+  preguntasAleatorias = generarExamenAleatorio();
   quiz.innerHTML = "";
-  preguntas.forEach((p, i) => {
+  preguntasAleatorias.forEach((p, i) => {
     let html = `<div class="card">
-    <div class="question">${i + 1}. ${p[0]}</div>`;
-    p[1].forEach((op, j) => {
+    <div class="question">${i + 1}. ${p.pregunta}</div>`;
+    p.opciones.forEach((op, j) => {
       html += `<label class="option">
       <input type="radio" name="p${i}" value="${j}"> ${String.fromCharCode(65 + j)}. ${op}
       </label>`;
@@ -234,51 +509,89 @@ function renderPreguntas() {
 }
 
 function iniciarExamen() {
+  const gradoEmpleo = document.getElementById("gradoEmpleo").value.trim();
   const nombre = document.getElementById("nombre").value.trim();
-  if (!nombre) {
-    alert("Por favor, escribe tu nombre para iniciar el examen.");
-    document.getElementById("nombre").focus();
+  const matricula = document.getElementById("matricula").value.trim();
+  const unidad = document.getElementById("unidad").value.trim();
+
+  if (!gradoEmpleo || !nombre || !matricula || !unidad) {
+    alertaSegura("Completa Grado y Empleo, Nombre, Matrícula y Unidad a la que pertenece para iniciar el examen.");
     return;
   }
 
-  renderPreguntas();
+  datosConductor = { gradoEmpleo, nombre, matricula, unidad };
+  cambiosPestana = 0;
+  cerrandoPorInfraccion = false;
+  ignorarBlurPorAlerta = false;
   ultimoResultado = null;
   examenActivo = true;
 
+  renderPreguntas();
+  iniciarTemporizador();
+
   document.getElementById("result").style.display = "none";
-  document.getElementById("modalStudent").textContent = `Estudiante: ${nombre} · 10 preguntas`;
+  document.getElementById("modalStudent").textContent =
+    `${gradoEmpleo} ${nombre} · Mat. ${matricula} · ${unidad} · ${preguntasAleatorias.length} preguntas`;
   document.body.style.overflow = "hidden";
   examModal.classList.add("active");
   examModal.scrollTop = 0;
 
-  // Bloquea salida accidental con botón atrás del navegador mientras está activo
-  history.pushState({ examenActivo: true }, "");
+  try {
+    history.pushState({ examenActivo: true }, "");
+  } catch (e) {}
 }
 
-// Impide cerrar con clic fuera del popup
-examModal.addEventListener("click", (e) => {
-  if (e.target === examModal && examenActivo) {
-    alert("No puedes cerrar el examen hasta finalizarlo.");
+function manejarCambioPestana() {
+  if (!examenActivo || cerrandoPorInfraccion || ignorarBlurPorAlerta) return;
+  const ahora = Date.now();
+  if (ahora - ultimoCambioTs < 500) return;
+  ultimoCambioTs = ahora;
+
+  cambiosPestana++;
+  if (cambiosPestana > LIMITE_CAMBIOS_PESTANA) {
+    cerrandoPorInfraccion = true;
+    calificar({
+      forzado: true,
+      motivo: "Finalizado por cambio de pestaña",
+      generarPdfAuto: true
+    });
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && examenActivo) {
+    manejarCambioPestana();
   }
 });
 
-// Impide cerrar con Escape
+window.addEventListener("blur", () => {
+  if (examenActivo && !ignorarBlurPorAlerta) {
+    manejarCambioPestana();
+  }
+});
+
+examModal.addEventListener("click", (e) => {
+  if (e.target === examModal && examenActivo) {
+    alertaSegura("No puedes cerrar el examen hasta finalizarlo.");
+  }
+});
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && examenActivo) {
     e.preventDefault();
-    alert("No puedes cerrar el examen hasta finalizarlo.");
+    alertaSegura("No puedes cerrar el examen hasta finalizarlo.");
   }
 });
 
-// Impide retroceder con historial mientras el examen está abierto
 window.addEventListener("popstate", () => {
   if (examenActivo) {
-    history.pushState({ examenActivo: true }, "");
-    alert("No puedes salir hasta finalizar el examen.");
+    try {
+      history.pushState({ examenActivo: true }, "");
+    } catch (e) {}
+    alertaSegura("No puedes salir hasta finalizar el examen.");
   }
 });
 
-// Aviso al intentar recargar o cerrar pestaña durante el examen
 window.addEventListener("beforeunload", (e) => {
   if (examenActivo) {
     e.preventDefault();
@@ -287,50 +600,105 @@ window.addEventListener("beforeunload", (e) => {
 });
 
 function cerrarPopupExamen() {
+  clearInterval(intervaloTimer);
+  clearTimeout(timerLiberarBlur);
+  ignorarBlurPorAlerta = false;
   examenActivo = false;
   examModal.classList.remove("active");
   document.body.style.overflow = "";
 }
 
-function calificar() {
+function prepararReporteImpresion(res) {
+  const contenedor = document.getElementById("printReport");
+  const itemsHtml = res.detalle.map((item) => `
+    <div class="print-item">
+      <div><b>${item.numero}. ${item.pregunta}</b></div>
+      <div>Respuesta seleccionada: ${item.elegida}</div>
+    </div>
+  `).join("");
+
+  contenedor.innerHTML = `
+    <div class="print-banner">
+      <h2 style="margin:0 0 6px;text-align:center;">EVALUACIÓN SEMESTRAL A CONDUCTORES MILITARES</h2>
+      <div style="font-size:13px;text-align:center;">EXAMEN DE CONOCIMIENTOS GENERALES Y DISPOSICIONES PARA LA CONDUCCIÓN DE VEHÍCULOS MILITARES</div>
+    </div>
+    <p><b>Grado y Empleo:</b> ${res.gradoEmpleo} &nbsp;|&nbsp; <b>Nombre:</b> ${res.nombre}</p>
+    <p><b>Matrícula:</b> ${res.matricula} &nbsp;|&nbsp; <b>Unidad:</b> ${res.unidad}</p>
+    <p><b>Fecha:</b> ${res.fecha} &nbsp;|&nbsp; <b>Tiempo utilizado:</b> ${res.tiempoUsado} &nbsp;|&nbsp; <b>Cambios de pestaña:</b> ${res.cambiosPestana}</p>
+    <p><b>Estado:</b> ${res.motivo}</p>
+    <p><b>Calificación:</b> ${res.calificacionPdfTexto}</p>
+    <p>${res.mensaje}</p>
+    <hr>
+    ${itemsHtml}
+  `;
+}
+
+function imprimirReporte() {
+  if (!ultimoResultado) {
+    alertaSegura("Primero debes finalizar el examen.");
+    return;
+  }
+  prepararReporteImpresion(ultimoResultado);
+  window.print();
+}
+
+function calificar({ forzado = false, motivo = "Finalizado por el conductor", generarPdfAuto = false } = {}) {
   let correctas = 0;
   let faltantes = [];
   let detalle = [];
 
-  preguntas.forEach((p, i) => {
+  preguntasAleatorias.forEach((p, i) => {
     let r = document.querySelector(`input[name="p${i}"]:checked`);
     if (!r) {
       faltantes.push(i + 1);
+      if (forzado) {
+        detalle.push({
+          numero: i + 1,
+          pregunta: p.pregunta,
+          elegida: `Sin responder (${motivo.toLowerCase()})`
+        });
+      }
     } else {
       const elegidaIdx = Number(r.value);
-      const correctaIdx = p[2];
-      if (elegidaIdx === correctaIdx) correctas++;
+      const textoElegido = p.opciones[elegidaIdx];
+      if (textoElegido === p.respuestaCorrecta) correctas++;
 
       detalle.push({
         numero: i + 1,
-        pregunta: p[0],
-        elegida: `${String.fromCharCode(65 + elegidaIdx)}. ${p[1][elegidaIdx]}`
+        pregunta: p.pregunta,
+        elegida: `${String.fromCharCode(65 + elegidaIdx)}. ${textoElegido}`
       });
     }
   });
 
-  if (faltantes.length) {
-    alert("Faltan por responder las preguntas: " + faltantes.join(", "));
+  if (!forzado && faltantes.length) {
+    alertaSegura("Faltan por responder las preguntas: " + faltantes.join(", "));
     return;
   }
 
-  const nombre = document.getElementById("nombre").value.trim() || "Estudiante";
-  const porcentaje = correctas * 10;
-  const aprobado = correctas >= 6;
-  const mensaje = `${nombre}, ${aprobado ? "¡Felicidades, aprobaste!" : "Sigue estudiando y vuelve a intentarlo."}`;
+  const total = preguntasAleatorias.length;
+  const calificacionDecimal = Number(((correctas / total) * 10).toFixed(1));
+  const notaFormateada = calificacionDecimal.toFixed(1);
+  const calificacionTexto = `${correctas}/${total} — ${notaFormateada}`;
+  const calificacionPdfTexto = `${correctas}/${total} (${notaFormateada})`;
+  const aprobado = calificacionDecimal >= 6.0;
+  const tiempoUsado = formatearTiempo(Math.max(0, DURACION_SEGUNDOS - tiempoRestante));
+  const mensaje = forzado
+    ? `${datosConductor.gradoEmpleo} ${datosConductor.nombre}, el examen concluyó automáticamente (${motivo}).`
+    : `${datosConductor.gradoEmpleo} ${datosConductor.nombre}, ${aprobado ? "¡Aprobado!" : "¡Reprobado!"}`;
 
   ultimoResultado = {
-    nombre,
+    ...datosConductor,
     correctas,
-    total: preguntas.length,
-    porcentaje,
+    total,
+    calificacionDecimal,
+    calificacionTexto,
+    calificacionPdfTexto,
     aprobado,
+    motivo,
     mensaje,
+    tiempoUsado,
+    cambiosPestana,
     fecha: new Date().toLocaleString("es-MX"),
     detalle
   };
@@ -338,39 +706,241 @@ function calificar() {
   cerrarPopupExamen();
 
   document.getElementById("startScreen").style.display = "none";
-  document.getElementById("score").textContent = `${correctas}/${preguntas.length} — ${porcentaje}%`;
+  document.getElementById("score").textContent = calificacionTexto;
   document.getElementById("mensaje").textContent = mensaje;
+  document.getElementById("resultMeta").innerHTML =
+    `<b>Grado y Empleo:</b> ${ultimoResultado.gradoEmpleo} · <b>Matrícula:</b> ${ultimoResultado.matricula}<br>` +
+    `<b>Unidad:</b> ${ultimoResultado.unidad} · <b>Estado:</b> ${ultimoResultado.motivo}<br>` +
+    `<b>Tiempo:</b> ${ultimoResultado.tiempoUsado} · <b>Cambios de pestaña:</b> ${ultimoResultado.cambiosPestana}`;
+  document.getElementById("pdfStatus").textContent = "";
   document.getElementById("fallbackLinkBox").style.display = "none";
   document.getElementById("result").style.display = "block";
   document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+
+  if (generarPdfAuto) {
+    descargarPDF({ permitirCompartir: false });
+  }
 }
 
-async function guardarPDFEnDispositivo(doc, nombreArchivo) {
-  const blob = doc.output("blob");
-  const archivo = new File([blob], nombreArchivo, { type: "application/pdf" });
+/* Generador PDF nativo sin librerías externas (Windows-1252 para acentos) */
+function escaparPDF(texto) {
+  const mapa = {
+    "á": "\xe1", "é": "\xe9", "í": "\xed", "ó": "\xf3", "ú": "\xfa", "ñ": "\xf1",
+    "Á": "\xc1", "É": "\xc9", "Í": "\xcd", "Ó": "\xd3", "Ú": "\xda", "Ñ": "\xd1",
+    "¿": "\xbf", "¡": "\xa1", "—": "-"
+  };
+  return String(texto)
+    .replace(/[áéíóúñÁÉÍÓÚÑ¿¡—]/g, (m) => mapa[m] || m)
+    .replace(/[^\x20-\xff]/g, " ")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
 
-  if (navigator.canShare && navigator.canShare({ files: [archivo] }) && typeof navigator.share === "function") {
-    try {
-      await navigator.share({
-        files: [archivo],
-        title: "EVALUACIÓN SEMESTRAL A CONDUCTORES MILITARES",
-        text: "Reporte de calificación del examen"
-      });
-      return;
-    } catch (err) {
-      if (err && err.name === "AbortError") {
-        return;
-      }
+function envolverLineas(texto, maxChars) {
+  const palabras = String(texto).split(/\s+/).filter(Boolean);
+  const lineas = [];
+  let actual = "";
+  for (const p of palabras) {
+    const prueba = actual ? `${actual} ${p}` : p;
+    if (prueba.length <= maxChars) {
+      actual = prueba;
+    } else {
+      if (actual) lineas.push(actual);
+      actual = p;
     }
   }
+  if (actual) lineas.push(actual);
+  return lineas.length ? lineas : [""];
+}
 
-  const url = URL.createObjectURL(blob);
+function addLineaJustificada(add, texto, x, y, font, size, maxWidth, isLastLine = false) {
+  const palabras = String(texto).trim().split(/\s+/).filter(Boolean);
+  if (palabras.length <= 1 || isLastLine) {
+    add(`BT /${font} ${size} Tf ${x} ${y} Td (${escaparPDF(palabras.join(" "))}) Tj ET`);
+    return;
+  }
+  const avgCharW = size * 0.48;
+  const textW = palabras.join(" ").length * avgCharW;
+  const extraSpace = Math.max(0, maxWidth - textW);
+  const wordSpacing = extraSpace / (palabras.length - 1);
+  add(`BT /${font} ${size} Tf ${wordSpacing.toFixed(2)} Tw ${x} ${y} Td (${escaparPDF(palabras.join(" "))}) Tj 0 Tw ET`);
+}
+
+function construirBlobPDF(res) {
+  const pageW = 612;
+  const pageH = 792;
+  const marginX = 45;
+  const contentW = pageW - marginX * 2;
+  const pages = [[]];
+  let pIdx = 0;
+  let y = pageH - 50;
+
+  function add(cmd) {
+    pages[pIdx].push(cmd);
+  }
+
+  function newPage() {
+    pages.push([]);
+    pIdx++;
+    y = pageH - 50;
+    drawHeader();
+  }
+
+  function ensureSpace(needed) {
+    if (y - needed < 55) newPage();
+  }
+
+  function drawHeader() {
+    add("0.918 0.345 0.047 rg");
+    add(`0 ${pageH - 85} ${pageW} 85 re f`);
+    add("1 1 1 rg");
+    add(`BT /F2 12 Tf ${marginX} ${pageH - 36} Td (${escaparPDF("EVALUACION SEMESTRAL A CONDUCTORES MILITARES")}) Tj ET`);
+    const subLines = envolverLineas(
+      "EXAMEN DE CONOCIMIENTOS GENERALES Y DISPOSICIONES PARA LA CONDUCCION DE VEHICULOS MILITARES",
+      88
+    );
+    let sy = pageH - 54;
+    for (const l of subLines) {
+      add(`BT /F1 8.5 Tf ${marginX} ${sy} Td (${escaparPDF(l)}) Tj ET`);
+      sy -= 12;
+    }
+    y = pageH - 115;
+    add("0.141 0.196 0.278 rg");
+  }
+
+  drawHeader();
+
+  add(`BT /F2 10 Tf ${marginX} ${y} Td (${escaparPDF("Grado y Empleo:")}) Tj ET`);
+  add(`BT /F1 10 Tf ${marginX + 86} ${y} Td (${escaparPDF(res.gradoEmpleo)}) Tj ET`);
+  add(`BT /F2 10 Tf 320 ${y} Td (${escaparPDF("Matricula:")}) Tj ET`);
+  add(`BT /F1 10 Tf 374 ${y} Td (${escaparPDF(res.matricula)}) Tj ET`);
+  y -= 16;
+
+  add(`BT /F2 10 Tf ${marginX} ${y} Td (${escaparPDF("Nombre:")}) Tj ET`);
+  add(`BT /F1 10 Tf ${marginX + 52} ${y} Td (${escaparPDF(res.nombre)}) Tj ET`);
+  add(`BT /F2 10 Tf 320 ${y} Td (${escaparPDF("Fecha:")}) Tj ET`);
+  add(`BT /F1 10 Tf 356 ${y} Td (${escaparPDF(res.fecha)}) Tj ET`);
+  y -= 16;
+
+  add(`BT /F2 10 Tf ${marginX} ${y} Td (${escaparPDF("Unidad:")}) Tj ET`);
+  add(`BT /F1 10 Tf ${marginX + 48} ${y} Td (${escaparPDF(res.unidad)}) Tj ET`);
+  y -= 16;
+
+  const metaLineas = envolverLineas(
+    `Tiempo utilizado: ${res.tiempoUsado} | Cambios de pestana: ${res.cambiosPestana} | Estado: ${res.motivo}`,
+    86
+  );
+  metaLineas.forEach((l, idx) => {
+    addLineaJustificada(add, l, marginX, y, "F1", 9.5, contentW, idx === metaLineas.length - 1);
+    y -= 14;
+  });
+  y -= 8;
+
+  add(`BT /F2 12.5 Tf ${marginX} ${y} Td (${escaparPDF(`Calificacion: ${res.calificacionPdfTexto}`)}) Tj ET`);
+  y -= 18;
+
+  const msgLineas = envolverLineas(res.mensaje, 82);
+  msgLineas.forEach((l, idx) => {
+    addLineaJustificada(add, l, marginX, y, "F1", 10.5, contentW, idx === msgLineas.length - 1);
+    y -= 14;
+  });
+
+  y -= 6;
+  add("0.796 0.835 0.882 RG");
+  add(`0.8 w ${marginX} ${y} m ${pageW - marginX} ${y} l S`);
+  y -= 20;
+
+  for (const item of res.detalle) {
+    const qLines = envolverLineas(`${item.numero}. ${item.pregunta}`, 80);
+    const aLines = envolverLineas(`Respuesta seleccionada: ${item.elegida}`, 76);
+    ensureSpace((qLines.length + aLines.length) * 14 + 14);
+
+    add("0.141 0.196 0.278 rg");
+    qLines.forEach((l, idx) => {
+      addLineaJustificada(add, l, marginX, y, "F2", 10.5, contentW, idx === qLines.length - 1);
+      y -= 14;
+    });
+    add("0.278 0.333 0.412 rg");
+    aLines.forEach((l, idx) => {
+      addLineaJustificada(add, l, marginX + 12, y, "F1", 10, contentW - 12, idx === aLines.length - 1);
+      y -= 13;
+    });
+    y -= 10;
+  }
+
+  // Ensamblar PDF 1.4 calculando offsets sobre bytes reales
+  const encoder = new TextEncoder();
+  const objects = [];
+  const addObj = (body) => {
+    objects.push(body);
+    return objects.length;
+  };
+
+  const catalogId = addObj("");
+  const pagesId = addObj("");
+  const fontRegularId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+
+  const pageIds = pages.map((cmds) => {
+    const stream = cmds.join("\n");
+    const streamBytes = encoder.encode(stream);
+    const contentId = addObj(`<< /Length ${streamBytes.length} >>\nstream\n${stream}\nendstream`);
+    return addObj(
+      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+      `/Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> ` +
+      `/Contents ${contentId} 0 R >>`
+    );
+  });
+
+  objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let i = 0; i < objects.length; i++) {
+    offsets.push(encoder.encode(pdf).length);
+    pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+  }
+
+  const xrefPos = encoder.encode(pdf).length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += "0000000000 65535 f \n";
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+  const bytes = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+  return new Blob([bytes], { type: "application/pdf" });
+}
+
+async function guardarBlobPDF(blob, nombreArchivo, { permitirCompartir = true } = {}) {
   const fallbackBox = document.getElementById("fallbackLinkBox");
   const fallbackLink = document.getElementById("fallbackLink");
+  const url = URL.createObjectURL(blob);
+
   fallbackLink.href = url;
   fallbackLink.download = nombreArchivo;
-  fallbackLink.textContent = `Descargar ${nombreArchivo}`;
+  fallbackLink.textContent = `Abrir / Descargar ${nombreArchivo}`;
   fallbackBox.style.display = "block";
+
+  if (permitirCompartir && typeof File === "function" && navigator.canShare && typeof navigator.share === "function") {
+    try {
+      const archivo = new File([blob], nombreArchivo, { type: "application/pdf" });
+      if (navigator.canShare({ files: [archivo] })) {
+        await navigator.share({
+          files: [archivo],
+          title: "EVALUACIÓN SEMESTRAL A CONDUCTORES MILITARES",
+          text: "Reporte de calificación del examen"
+        });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
 
   const a = document.createElement("a");
   a.href = url;
@@ -381,107 +951,37 @@ async function guardarPDFEnDispositivo(doc, nombreArchivo) {
   a.click();
   document.body.removeChild(a);
 
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
 }
 
-function descargarPDF() {
+async function descargarPDF({ permitirCompartir = true } = {}) {
   if (!ultimoResultado) {
-    alert("Primero debes finalizar el examen.");
+    alertaSegura("Primero debes finalizar el examen.");
     return;
   }
 
-  if (!window.jspdf || !window.jspdf.jsPDF) {
-    alert("No se pudo cargar la librería PDF. Verifica tu conexión a internet.");
-    return;
+  const btn = document.getElementById("btnPdf");
+  const status = document.getElementById("pdfStatus");
+  btn.disabled = true;
+  status.textContent = "Generando PDF...";
+
+  try {
+    const slugNombre = String(ultimoResultado.nombre)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "estudiante";
+
+    const blob = construirBlobPDF(ultimoResultado);
+    await guardarBlobPDF(blob, `evaluacion-conductores-${slugNombre}.pdf`, { permitirCompartir });
+    status.textContent = "PDF listo. Si no se guardó solo, usa el enlace de arriba o Imprimir / Guardar como PDF.";
+  } catch (err) {
+    status.textContent = "No se pudo descargar el PDF; usa Imprimir / Guardar como PDF.";
+    alertaSegura("Error al descargar el PDF: " + (err && err.message ? err.message : err));
+  } finally {
+    btn.disabled = false;
   }
-
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: "pt", format: "letter" });
-
-  const margenX = 45;
-  const maxAncho = 522;
-  let y = 50;
-
-  function asegurarEspacio(alturaNecesaria) {
-    if (y + alturaNecesaria > 740) {
-      doc.addPage();
-      y = 50;
-    }
-  }
-
-  doc.setFillColor(234, 88, 12);
-  doc.rect(0, 0, 612, 85, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.text("EVALUACIÓN SEMESTRAL A CONDUCTORES MILITARES", margenX, 36);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  const subLineas = doc.splitTextToSize("EXAMEN DE CONOCIMIENTOS GENERALES Y DISPOSICIONES PARA LA CONDUCCIÓN DE VEHÍCULOS MILITARES", maxAncho);
-  doc.text(subLineas, margenX, 55);
-
-  y = 110;
-  doc.setTextColor(36, 50, 71);
-  doc.setFontSize(11);
-  doc.setFont("helvetica", "bold");
-  doc.text("Estudiante: ", margenX, y);
-  doc.setFont("helvetica", "normal");
-  doc.text(ultimoResultado.nombre, margenX + 68, y);
-
-  doc.setFont("helvetica", "bold");
-  doc.text("Fecha: ", 350, y);
-  doc.setFont("helvetica", "normal");
-  doc.text(ultimoResultado.fecha, 388, y);
-
-  y += 22;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  doc.setTextColor(36, 50, 71);
-  doc.text(
-    `Calificación: ${ultimoResultado.correctas}/${ultimoResultado.total} (${ultimoResultado.porcentaje}%)`,
-    margenX,
-    y
-  );
-
-  y += 18;
-  doc.setTextColor(36, 50, 71);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  const msgLineas = doc.splitTextToSize(ultimoResultado.mensaje, maxAncho);
-  doc.text(msgLineas, margenX, y);
-  y += msgLineas.length * 15 + 10;
-
-  doc.setDrawColor(203, 213, 225);
-  doc.line(margenX, y, margenX + maxAncho, y);
-  y += 20;
-
-  ultimoResultado.detalle.forEach((item) => {
-    const lineasPregunta = doc.splitTextToSize(`${item.numero}. ${item.pregunta}`, maxAncho);
-    const lineasElegida = doc.splitTextToSize(`Respuesta seleccionada: ${item.elegida}`, maxAncho - 12);
-
-    const altoBloque =
-      lineasPregunta.length * 15 +
-      lineasElegida.length * 14 +
-      14;
-
-    asegurarEspacio(altoBloque);
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(36, 50, 71);
-    doc.text(lineasPregunta, margenX, y);
-    y += lineasPregunta.length * 15 + 3;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10.5);
-    doc.setTextColor(71, 85, 105);
-    doc.text(lineasElegida, margenX + 12, y);
-    y += lineasElegida.length * 14 + 10;
-  });
-
-  const slugNombre = ultimoResultado.nombre.toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "estudiante";
-  const nombreArchivo = `evaluacion-conductores-${slugNombre}.pdf`;
-  guardarPDFEnDispositivo(doc, nombreArchivo);
 }
 </script>
 </body>
